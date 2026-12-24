@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sift Suite</title>
+<style>
+:root{--bg:#fafaf8;--card:#fff;--ink:#1c1c1a;--mute:#74746e;--line:#e6e6e1;--acc:#2f6fed;--bad:#c9372c;--good:#12803c;--url:#1e7a4c}
+@media(prefers-color-scheme:dark){:root{--bg:#161615;--card:#1f1f1d;--ink:#ecece8;--mute:#9a9a93;--line:#2e2e2b;--bad:#ff8a80;--good:#6fcf9b;--url:#6fcf9b}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{display:flex;align-items:center;gap:20px;max-width:1000px;margin:0 auto;padding:16px 20px;flex-wrap:wrap}
+.logo{font-weight:700;font-size:20px;letter-spacing:-.02em}.logo i{color:var(--acc);font-style:normal}
+nav{display:flex;gap:4px;flex-wrap:wrap}nav button{border:0;background:none;color:var(--mute);font:inherit;padding:6px 12px;border-radius:8px;cursor:pointer}
+nav button.on{background:var(--card);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+main{max-width:1000px;margin:0 auto;padding:4px 20px 60px}section{display:none}section.on{display:block}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+input[type=search],input[type=text]{flex:1;min-width:200px;font:inherit;font-size:16px;padding:11px 15px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);outline:none}
+input:focus,select:focus{border-color:var(--acc)}
+select,input[type=number]{font:inherit;font-size:14px;padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+button.go{border:0;background:var(--ink);color:var(--bg);font:inherit;font-weight:500;padding:10px 20px;border-radius:99px;cursor:pointer}button.go.stop{background:var(--bad);color:#fff}
+button.ghost{background:none;border:1px solid var(--line);color:var(--ink);font:inherit;font-size:13px;padding:6px 12px;border-radius:8px;cursor:pointer}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:wrap}.seg button{border:0;background:var(--card);color:var(--mute);font:inherit;font-size:13px;padding:8px 12px;cursor:pointer}.seg button.on{background:var(--acc);color:#fff}
+.hint{color:var(--mute);font-size:13px;margin:10px 2px}.chip{display:inline-block;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:2px 10px;font-size:12px;color:var(--mute);margin:0 6px 4px 0}
+button.chip{cursor:pointer;font:inherit;font-size:12px}button.chip:hover{border-color:var(--acc);color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.card h3{margin:0 0 4px;font-size:15px;display:flex;justify-content:space-between;gap:10px}.card h3 span{color:var(--mute);font-weight:400;font-size:13px}
+h4{margin:18px 0 4px;font-size:14px}.snip{color:var(--mute);font-size:14px}mark{background:#ffe27a55;color:var(--ink);border-radius:3px;padding:0 1px}
+.meter{height:3px;background:var(--line);border-radius:3px;margin:8px 0}.meter b{display:block;height:100%;background:var(--acc);border-radius:3px}
+.link{background:none;border:0;color:var(--acc);font:inherit;font-size:13px;cursor:pointer;padding:0}
+.sim{margin-top:8px;font-size:13px;border-top:1px dashed var(--line);padding-top:8px}.sim div{display:flex;justify-content:space-between}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}.grid .card{margin:0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:14px 0}
+.stats div{background:var(--card);padding:10px 12px}.stats b{display:block;font-size:1.4rem;line-height:1.1}.stats span{color:var(--mute);font-size:12px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+ul{list-style:none;margin:8px 0 0;padding:0;font-size:13px;color:var(--mute)}
+.drop{border:1.5px dashed var(--line);border-radius:12px;padding:22px;text-align:center;color:var(--mute);cursor:pointer}.drop.over{border-color:var(--acc);color:var(--acc)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:14px}.row span{color:var(--mute);font-size:13px}
+.x{border:0;background:none;color:var(--mute);cursor:pointer;font-size:16px}svg text{fill:var(--mute);font-size:11px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mute);font-weight:500}
+.pos{color:var(--good)}.neg{color:var(--bad)}.url{color:var(--url);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.result{padding:12px 4px;border-bottom:1px solid var(--line)}.result a{font-weight:500;color:var(--acc);text-decoration:none}
+#status{margin:14px 2px;color:var(--mute);font-size:13px}#status.error{color:var(--bad)}
+.opts{display:flex;gap:16px;flex-wrap:wrap;align-items:center;color:var(--mute);font-size:13px;margin:12px 2px}.opts label{display:flex;gap:6px;align-items:center}
+.sbar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--line);min-width:90px}.sbar i{display:block}
+.two{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px}@media(max-width:760px){.two{grid-template-columns:1fr}}
+.note{font-size:12px;color:var(--mute);margin-top:6px}
+</style></head><body>
+<header><div class="logo">Sift<i>.</i> Suite</div>
+<nav id="tabs"><button data-t="crawl" class="on">Crawl</button><button data-t="search">Search</button><button data-t="explore">Explore</button><button data-t="net">Communities</button><button data-t="op">Opinions</button><button data-t="library">Library</button></nav>
+<label class="hint" id="snapbox" style="margin:0 0 0 auto" hidden>Crawl snapshot <select id="snap"></select></label></header>
+<main>
+
+<section id="crawl" class="on">
+  <form class="bar" id="cform"><input type="text" id="url" placeholder="https://example.com" autocomplete="off"><button class="go" id="go" type="submit">Crawl</button></form>
+  <div class="opts">
+    <label>Depth <select id="depth"><option>0</option><option selected>1</option><option>2</option><option>3</option></select></label>
+    <label><input type="checkbox" id="same" checked> Stay on this domain</label>
+    <label><input type="checkbox" id="robots" checked> Obey robots.txt</label>
+    <label>Delay (s) <input type="number" id="delay" value="0" min="0" max="2" step="0.1" style="width:64px"></label>
+    <span>Max 100 pages</span></div>
+  <p class="hint">No site handy? Crawl the built-in demo site (4 product communities with reviews):
+    <button class="chip" data-demo="1">demo site, epoch 1</button><button class="chip" data-demo="2">demo site, epoch 2 (a month later)</button></p>
+  <div id="status" aria-live="polite"></div>
+  <div class="stats" id="sum" hidden><div><b id="s1">0</b><span>Pages crawled</span></div><div><b id="s2">0</b><span>Unique URLs found</span></div><div><b id="s3">0</b><span>Failed</span></div><div><b id="s4">0</b><span>Depth used</span></div></div>
+  <div class="bar" id="ctool" hidden><input type="text" id="cfilter" placeholder="Filter results by title or URL"><button class="ghost" id="csv" type="button">Download CSV</button></div>
+  <div id="cres"></div>
+  <details id="fbox" hidden style="margin-top:20px"><summary id="ftitle" style="cursor:pointer;color:var(--bad)"></summary><ul id="flist"></ul></details>
+  <p class="hint" id="cempty">Crawled pages are added to the Library automatically, and their links feed the Communities tab.</p>
+</section>
+
+<section id="search">
+  <div class="bar"><input type="search" id="q" placeholder="Search your documents…">
+  <div class="seg" id="model"><button data-m="bm25" class="on">BM25</button><button data-m="tfidf">TF-IDF</button></div></div>
+  <div id="out"><p class="hint">Try: <button class="chip" data-q="gradient descent">gradient descent</button><button class="chip" data-q="stream processing">stream processing</button><button class="chip" data-q="battery">battery</button></p></div>
+</section>
+
+<section id="explore"><div class="bar"><label class="hint" style="margin:0">Groups: <b id="kv">4</b></label><input type="range" id="k" min="2" max="10" value="4"></div><div id="ex"></div></section>
+
+<section id="net">
+  <div class="bar">
+    <label class="hint">Method <select id="nmethod"><option value="louvain">Louvain</option><option value="greedy">Greedy modularity</option><option value="lpa">Label propagation</option><option value="girvan_newman">Girvan-Newman</option><option value="spectral">Spectral</option></select></label>
+    <label class="hint">Layout <select id="nlayout"><option value="spring">Spring (force-directed)</option><option value="kamada">Kamada-Kawai</option><option value="mds">Multidimensional scaling</option></select></label>
+    <label class="hint">k (spectral) <input type="number" id="nk" value="4" min="2" max="10" style="width:60px"></label>
+    <button class="go" id="nrun">Detect communities</button><a class="link" id="gexf" href="#" download>Export for Gephi (.gexf)</a></div>
+  <div id="nout"><p class="hint">Crawl the demo site first (Crawl tab), then press Detect.</p></div>
+  <div id="evo" class="card" hidden>
+    <h3>Community evolution <span>compare two crawls</span></h3>
+    <div class="bar"><select id="ea"></select> → <select id="eb"></select><button class="ghost" id="erun">Compare</button></div><div id="eout"></div></div>
+  <div id="dif" class="card" hidden>
+    <h3>Information diffusion <span>how far does a post spread from a few seed pages?</span></h3>
+    <div class="bar"><select id="dmodel"><option value="ic">Independent cascade</option><option value="lt">Linear threshold</option></select>
+      <label class="hint">p <input type="number" id="dp" value="0.2" min="0.01" max="1" step="0.05" style="width:70px"></label>
+      <label class="hint">seeds <input type="number" id="dk" value="3" min="1" max="10" style="width:60px"></label>
+      <select id="dstrat"><option value="greedy">greedy seeds</option><option value="degree">top-degree seeds</option><option value="community">one per community</option><option value="random">random seeds</option></select>
+      <button class="ghost" id="drun">Simulate</button></div><div id="dout"></div></div>
+</section>
+
+<section id="op">
+  <div class="bar"><div class="seg" id="osub"><button data-o="sent" class="on">Sentiment</button><button data-o="asp">Aspects</button><button data-o="cmp">Comparisons</button><button data-o="osr">Opinion search</button><button data-o="spam">Spam &amp; utility</button><button data-o="rec">Recommender</button></div>
+    <label class="hint"><input type="checkbox" id="expand"> use expanded lexicon</label></div>
+  <div id="oout"></div>
+</section>
+
+<section id="library"><div class="drop" id="drop">Drop .txt, .md, .pdf or .docx files here, or click to browse<input type="file" id="file" multiple hidden></div><div id="list"></div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],J=async(u,o)=>(await fetch(u,o)).json();
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const PAL=['#2f6fed','#e5484d','#12a594','#f5a524','#8e4ec6','#e5669a','#6b7280','#0b9bd1','#7c8b00','#c2571a'];
+const tbl=(h,rows)=>`<div style="overflow-x:auto"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const stats=o=>`<div class="stats">${o.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>`;
+const sc=v=>`<span class="${v>0.1?'pos':v<-0.1?'neg':''}">${v>0?'+':''}${v}</span>`;
+const qs=o=>new URLSearchParams(o).toString();
+let timer;
+
+/* ---------- tabs ---------- */
+$$('#tabs button').forEach(b=>b.onclick=()=>{$$('#tabs button,main>section').forEach(e=>e.classList.remove('on'));b.classList.add('on');$('#'+b.dataset.t).classList.add('on');
+  $('#snapbox').hidden=!['net','op'].includes(b.dataset.t);
+  if(b.dataset.t=='explore')explore();if(b.dataset.t=='library')library();if(b.dataset.t=='net')loadSnaps();if(b.dataset.t=='op')opShow()});
+
+/* ---------- crawl ---------- */
+let es=null,running=false,finished=false,pages=[],fails=0;
+const setRun=on=>{running=on;$('#go').textContent=on?'Stop':'Crawl';$('#go').className='go'+(on?' stop':'')};
+const setStatus=(t,e)=>{$('#status').className=e?'error':'';$('#status').textContent=t};
+function addPage(p){pages.push(p);$('#ctool').hidden=false;const r=document.createElement('div');r.className='result';r.dataset.t=(p.title+' '+p.url).toLowerCase();
+  r.innerHTML=`<div class="url">${esc(p.url)}</div><a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${esc(p.title)}</a><div class="hint" style="margin:2px 0 0"><span class="chip">depth ${p.depth}</span>${p.num_links} link${p.num_links==1?'':'s'}${p.reviews?` · ${p.reviews} reviews`:''}</div>`;$('#cres').append(r)}
+function addFail(f){fails++;$('#fbox').hidden=false;$('#ftitle').textContent=fails+' failed URL'+(fails==1?'':'s');const li=document.createElement('li');li.textContent=f.url+' — '+f.reason;$('#flist').append(li)}
+function crawlStart(){
+  const url=$('#url').value.trim();if(!url){$('#url').focus();return}
+  pages=[];fails=0;finished=false;$('#cres').innerHTML='';$('#flist').innerHTML='';$('#fbox').hidden=true;$('#sum').hidden=true;$('#ctool').hidden=true;$('#cempty').hidden=true;
+  setRun(true);setStatus('Starting crawl…');
+  es=new EventSource('/crawl?'+qs({url,depth:$('#depth').value,same_domain:$('#same').checked?1:0,robots:$('#robots').checked?1:0,delay:$('#delay').value}));
+  es.addEventListener('status',e=>{const d=JSON.parse(e.data);setStatus(`Crawled ${pages.length} · failed ${fails} — fetching (depth ${d.depth}): ${d.url}`)});
+  es.addEventListener('page',e=>addPage(JSON.parse(e.data)));es.addEventListener('fail',e=>addFail(JSON.parse(e.data)));
+  es.addEventListener('done',e=>{finished=true;es.close();setRun(false);const d=JSON.parse(e.data);$('#s1').textContent=d.crawled;$('#s2').textContent=d.unique_discovered;$('#s3').textContent=d.failed;$('#s4').textContent=d.depth;$('#sum').hidden=false;
+    setStatus(d.hit_limit?`Stopped at the ${d.max_pages}-page limit.`:'Crawl complete. Pages were added to the Library; see Communities and Opinions.');loadSnaps()});
+  es.addEventListener('problem',e=>{finished=true;es.close();setRun(false);setStatus(JSON.parse(e.data).message,true)});
+  es.onerror=()=>{if(finished)return;es.close();setRun(false);setStatus('Lost connection to the server. Is app.py still running?',true)}}
+function crawlStop(){if(es)es.close();finished=true;setRun(false);setStatus(`Stopped. Showing ${pages.length} pages crawled so far.`);setTimeout(loadSnaps,400)}
+$('#cform').onsubmit=e=>{e.preventDefault();running?crawlStop():crawlStart()};
+$$('[data-demo]').forEach(b=>b.onclick=()=>{$('#url').value=location.origin+'/demo/e'+b.dataset.demo+'/';$('#depth').value=3;$('#robots').checked=true})
+$('#cfilter').oninput=e=>{const q=e.target.value.trim().toLowerCase();$$('#cres .result').forEach(r=>r.hidden=q&&!r.dataset.t.includes(q))};
+$('#csv').onclick=()=>{const q=v=>'"'+String(v).replace(/"/g,'""')+'"';const t=['url,title,num_links,depth'].concat(pages.map(p=>[q(p.url),q(p.title),p.num_links,p.depth].join(','))).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='crawl_results.csv';a.click()};
+
+/* ---------- search / explore / library ---------- */
+let model='bm25';
+$$('#model button').forEach(b=>b.onclick=()=>{$$('#model button').forEach(x=>x.classList.remove('on'));b.classList.add('on');model=b.dataset.m;search()});
+$('#q').oninput=()=>{clearTimeout(timer);timer=setTimeout(search,180)};
+$('#out').onclick=e=>{const c=e.target.closest('[data-q]');if(c){$('#q').value=c.dataset.q;search()}const s=e.target.closest('[data-sim]');if(s)similar(s.dataset.sim,s)};
+async function search(){const q=$('#q').value.trim();if(!q){$('#out').innerHTML='';return}
+  const r=await J('/api/search?'+qs({q,model}));
+  $('#out').innerHTML=r.length?`<p class="hint">${r.length} results, ranked by ${model=='bm25'?'BM25':'TF-IDF cosine'}</p>`+r.map(d=>`<div class="card"><h3>${esc(d.name)}<span>score ${d.score}</span></h3><div class="meter"><b style="width:${Math.max(d.rel*100,4)}%"></b></div><div class="snip">${d.snippet}</div><div style="margin-top:8px">${d.terms.map(t=>`<span class="chip">${esc(t)}</span>`).join('')}<button class="link" data-sim="${d.id}">More like this</button></div></div>`).join(''):'<p class="hint">No documents contain those terms.</p>'}
+async function similar(id,btn){const box=btn.closest('.card'),old=box.querySelector('.sim');if(old){old.remove();return}const r=await J('/api/similar/'+id);box.insertAdjacentHTML('beforeend','<div class="sim">'+r.map(d=>`<div>${esc(d.name)}<span style="color:var(--mute)">${d.sim}</span></div>`).join('')+'</div>')}
+$('#k').oninput=()=>{$('#kv').textContent=$('#k').value;clearTimeout(timer);timer=setTimeout(explore,150)};
+async function explore(){const d=await J('/api/explore?k='+$('#k').value);if(d.error){$('#ex').innerHTML=`<p class="hint">${d.error}</p>`;return}
+  $('#ex').innerHTML=`<div class="grid" style="margin:14px 0">`+d.groups.map((g,i)=>`<div class="card"><h3><b><i class="dot" style="background:${PAL[i%10]}"></i>${esc(g.label)}</b><span>${g.docs.length}</span></h3><ul>${g.docs.map(x=>`<li>${esc(x.name)}</li>`).join('')}</ul></div>`).join('')+`</div><p class="hint">How the documents merge, closest first. Dashed line = where the tree is cut.</p><div class="card" style="overflow-x:auto">${tree(d)}</div>`}
+function tree(d){const n=d.leaves.length,H=n*20+20,X0=10,PW=380,mx=Math.max(...d.dc.flat())||1,x=v=>X0+(1-v/mx)*PW,y=p=>12+(p-5)/10*20;
+  let s=`<svg viewBox="0 0 760 ${H}" width="100%" style="min-width:560px">`;
+  d.ic.forEach((ic,i)=>{const dc=d.dc[i];s+=`<path d="M${x(dc[0])} ${y(ic[0])}L${x(dc[1])} ${y(ic[1])}L${x(dc[2])} ${y(ic[2])}L${x(dc[3])} ${y(ic[3])}" fill="none" stroke="${d.lc[i]<0?'#b9b9b3':PAL[d.lc[i]%10]}" stroke-width="1.6"/>`});
+  d.leaves.forEach((l,p)=>s+=`<circle cx="${X0+PW}" cy="${y(5+10*p)}" r="3" fill="${PAL[l.g%10]}"/><text x="${X0+PW+9}" y="${y(5+10*p)+4}">${esc(l.name.replace(/\.\w+$/,''))}</text>`);
+  return s+`<line x1="${x(d.cut)}" x2="${x(d.cut)}" y1="0" y2="${H}" stroke="#888" stroke-dasharray="4 4"/></svg>`}
+async function library(){paint(await J('/api/docs'))}
+function paint(r){$('#list').innerHTML=`<p class="hint">${r.length} documents indexed</p>`+r.map(d=>`<div class="row"><div>${esc(d.name)} <span>${d.source}${d.url?' · '+esc(d.url):''}</span></div><div><span>${d.words} words</span> <button class="x" data-del="${d.id}" title="Remove">×</button></div></div>`).join('')}
+$('#list').onclick=async e=>{const b=e.target.closest('[data-del]');if(b)paint(await J('/api/docs/'+b.dataset.del,{method:'DELETE'}))};
+async function up(files){const f=new FormData();[...files].forEach(x=>f.append('files',x));paint(await J('/api/docs',{method:'POST',body:f}))}
+$('#drop').onclick=()=>$('#file').click();$('#file').onchange=e=>up(e.target.files);
+$('#drop').ondragover=e=>{e.preventDefault();$('#drop').classList.add('over')};$('#drop').ondragleave=()=>$('#drop').classList.remove('over');$('#drop').ondrop=e=>{e.preventDefault();$('#drop').classList.remove('over');up(e.dataTransfer.files)};
+
+/* ---------- module 4: communities ---------- */
+let snaps=[],G=null;
+async function loadSnaps(){snaps=await J('/api/net/snapshots');const keep=$('#snap').value;
+  const opt=snaps.map(s=>`<option value="${s.id}">${esc(s.label)}</option>`).join('');$('#snap').innerHTML=opt;$('#ea').innerHTML=opt;$('#eb').innerHTML=opt;
+  if(snaps.length){$('#snap').value=keep||snaps[snaps.length-1].id;$('#ea').value=snaps[0].id;$('#eb').value=snaps[snaps.length-1].id}
+  $('#evo').hidden=snaps.length<2;$('#dif').hidden=!snaps.length}
+$('#snap').onchange=()=>{if($('#net').classList.contains('on')){$('#nout').innerHTML='';$('#dout').innerHTML=''}else opShow()};
+const nargs=()=>({snap:$('#snap').value,method:$('#nmethod').value,k:$('#nk').value,layout:$('#nlayout').value});
+async function detect(){const d=await J('/api/net/communities?'+qs(nargs()));if(d.error){$('#nout').innerHTML=`<p class="hint">${d.error}</p>`;return}
+  G=d;G.snap=$('#snap').value;const m=d.metrics;$('#gexf').href='/api/net/gexf?'+qs(nargs());
+  $('#nout').innerHTML=stats([[m.communities,'communities ('+d.method+')'],[m.modularity,'modularity'],[m.coverage,'coverage'],[m.performance,'performance'],[m.nmi??'–','NMI vs topic tags'],[m.ari??'–','ARI vs topic tags']])+
+   `<div class="two"><div class="card" style="margin:0;align-self:start"><svg id="gsvg" viewBox="0 0 640 460" width="100%"></svg><div class="note" id="ginfo">Node size = degree, colour = community. Click a node for details.</div></div>
+   <div>${d.metrics.per_community.map((c,i)=>`<div class="card" style="margin:0 0 10px"><h3><b><i class="dot" style="background:${PAL[i%10]}"></i>${esc(c.label)}</b><span>${c.size} pages</span></h3><div class="note">density ${c.density} · conductance ${c.conductance}</div><ul>${c.members.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</div></div>
+   <p class="note">Modularity: share of edges inside communities beyond chance (higher = clearer structure). Conductance: share of a community's links that leave it (lower = better separated). NMI/ARI compare the communities to the page topic tags, which the crawler read from each page.</p>`;
+  drawGraph(d);}
+function drawGraph(d,color){const W=640,H=460,P=30,pos={};d.nodes.forEach(n=>pos[n.id]=[P+n.xy[0]*(W-2*P),P+n.xy[1]*(H-2*P)]);
+  let s=d.edges.map(([a,b])=>`<line x1="${pos[a][0]}" y1="${pos[a][1]}" x2="${pos[b][0]}" y2="${pos[b][1]}" stroke="var(--line)" stroke-width="1"/>`).join('');
+  s+=d.nodes.map((n,i)=>`<circle data-i="${i}" cx="${pos[n.id][0]}" cy="${pos[n.id][1]}" r="${4+Math.sqrt(n.deg)*1.6}" fill="${color?color(n):PAL[n.c%10]}" stroke="var(--card)" stroke-width="1.5" style="cursor:pointer"><title>${esc(n.title)}</title></circle>`).join('');
+  $('#gsvg').innerHTML=s;$('#gsvg').onclick=e=>{const c=e.target.closest('circle');if(c){const n=d.nodes[c.dataset.i];$('#ginfo').textContent=`${n.title} — ${n.deg} links, community ${n.c}${n.topic?', topic tag: '+n.topic:''}`}}}
+$('#nrun').onclick=detect;
+$('#erun').onclick=async()=>{const d=await J('/api/net/evolution?'+qs({a:$('#ea').value,b:$('#eb').value,method:$('#nmethod').value}));
+  if(d.error){$('#eout').innerHTML=`<p class="hint">${d.error}</p>`;return}
+  const k={continues:'continues',split:'split',merged:'merged',dissolved:'dissolved'};
+  $('#eout').innerHTML=tbl(['Event','Detail','Overlap (Jaccard)','Joined','Left'],d.events.map(e=>[`<b>${e.kind}</b>`,esc(e.text)+(e.members?': '+esc(e.members.join(', ')):''),e.jaccard??'',esc((e.joined||[]).join(', ')),esc((e.left||[]).join(', '))]))+
+   `<p class="note">Modularity ${d.modularity[0]} → ${d.modularity[1]}. Pages that moved community: ${d.moved.length?d.moved.map(m=>`<b>${esc(m.page)}</b> (${m.from} → ${m.to})`).join(', '):'none'}. Appeared: ${esc(d.appeared.join(', ')||'none')}. Disappeared: ${esc(d.disappeared.join(', ')||'none')}.</p>`};
+let trace=null;
+$('#drun').onclick=async()=>{if(!G||G.snap!=$('#snap').value){await detect();}
+  const d=await J('/api/net/diffusion?'+qs({snap:$('#snap').value,model:$('#dmodel').value,p:$('#dp').value,k:$('#dk').value,strategy:$('#dstrat').value}));
+  if(d.error){$('#dout').innerHTML=`<p class="hint">${d.error}</p>`;return}trace=d;
+  $('#dout').innerHTML=`<h4>Expected spread over 200 simulated cascades</h4>`+tbl(['Seed strategy','Seeds','Mean pages reached','±','Share'],d.table.map(r=>[r.strategy,esc(r.seeds.join(', ')),r.mean,r.std,Math.round(r.share*100)+'%']))+
+   `<h4>One simulated cascade (${d.rounds} rounds) <input type="range" id="dr" min="0" max="${d.rounds}" value="${d.rounds}" style="vertical-align:middle"> <span id="drl"></span></h4><div class="note">Orange = seed pages, blue = reached by that round, grey = not reached. Reach per community: ${d.community_reach.map(c=>`C${c.community}: ${c.reached}/${c.size}`).join(' · ')}</div>`;
+  const paintD=()=>{const r=+$('#dr').value;$('#drl').textContent='round '+r;drawGraph(G,n=>{const t=d.trace[n.id];return t===undefined||t>r?'#c9c9c2':t==0?'#f5a524':'#2f6fed'})};
+  $('#dr').oninput=paintD;paintD()};
+
+/* ---------- module 5: opinions ---------- */
+let osub='sent';
+$$('#osub button').forEach(b=>b.onclick=()=>{$$('#osub button').forEach(x=>x.classList.remove('on'));b.classList.add('on');osub=b.dataset.o;opShow()});
+$('#expand').onchange=opShow;
+const oa=()=>({snap:$('#snap').value,expand:$('#expand').checked?1:0});
+const bar=(p,n,u)=>{const t=(p+n+u)||1;return `<div class="sbar" title="${p} positive, ${n} negative, ${u} neutral"><i style="width:${p/t*100}%;background:var(--good)"></i><i style="width:${n/t*100}%;background:var(--bad)"></i></div>`};
+async function opShow(){$('#snapbox').hidden=false;if(!snaps.length)await loadSnaps();const o=$('#oout');o.innerHTML='<p class="hint">Analysing…</p>';
+  const f={sent:oSent,asp:oAsp,cmp:oCmp,osr:oSearch,spam:oSpam,rec:oRec}[osub];try{await f(o)}catch(e){o.innerHTML='<p class="hint">Something went wrong: '+esc(e.message)+'</p>'}}
+async function oSent(o){const d=await J('/api/op/overview?'+qs(oa()));if(d.error){o.innerHTML=`<p class="hint">${d.error}</p>`;return}
+  const a=d.accuracy;
+  o.innerHTML=`<p class="hint">Each review is split into sentences. A sentence is <b>subjective</b> if it contains an opinion word; objective sentences are ignored. Sentence scores handle negation ("not good"), intensifiers ("very") and "but". The document score is the mean of its subjective sentences.</p>`+
+  stats([[a.seed.accuracy,'agreement with star ratings, seed lexicon'],[a.expanded.accuracy,'… after lexicon expansion'],[d.lexicon_size.seed,'seed opinion words'],[d.lexicon_size.expanded,'words after expansion']])+
+  `<h4>Document sentiment per page (mean of its reviews)</h4>`+tbl(['Page','Reviews','Sentiment','Mix','Subjectivity'],d.pages.map(p=>[esc(p.title),p.n,sc(p.mean),bar(p.pos,p.neg,p.neu),p.subjectivity]))+
+  `<h4>Sentence view: ${esc(d.example.title)} (${d.example.label}, ${d.example.score})</h4>`+tbl(['Sentence','Class','Score'],d.example.sentences.map(s=>[esc(s.text),s.label,sc(s.score)]))+
+  `<h4>Opinion-lexicon expansion</h4><p class="hint">New opinion words learned from the crawled text: "and" joins words of the same polarity, "but" joins opposite ones, so a unknown word next to a known one inherits (or flips) its polarity. Three bootstrapping rounds, at least 2 votes per word.</p>`+
+  d.new_words.map(w=>`<span class="chip" style="color:var(${w.polarity=='positive'?'--good':'--bad'})">${esc(w.word)} ${w.votes}</span>`).join('')}
+const heat=v=>v==null?'':`style="background:${v>0?'rgba(18,163,90,':'rgba(220,60,50,'}${Math.min(.55,Math.abs(v)/3)})"`;
+async function oAsp(o){const d=await J('/api/op/aspects?'+qs(oa()));if(d.error){o.innerHTML=`<p class="hint">${d.error}</p>`;return}
+  o.innerHTML=`<p class="hint">Aspects are found automatically: frequent nouns that sit next to opinion words. Each aspect gets the polarity of its nearest opinion word. The heat-map combines this with the community analysis (what each link community says about each aspect).</p>`+
+  `<h4>Aspect sentiment, all reviews</h4>`+tbl(['Aspect','Mean','Positive','Negative'],d.overall.map(r=>[esc(r.aspect),sc(r.mean),r.pos,r.neg]))+
+  `<h4>Community × aspect</h4><div style="overflow-x:auto"><table><tr><th>Community</th>${d.aspects.map(a=>`<th>${esc(a)}</th>`).join('')}</tr>${d.communities.map(c=>`<tr><td><b>${esc(c.label)}</b> <span class="hint">${c.size} pages</span></td>${d.aspects.map(a=>`<td ${heat(c.cells[a])}>${c.cells[a]??''}</td>`).join('')}</tr>`).join('')}</table></div>`}
+async function oCmp(o){const d=await J('/api/op/compare?'+qs(oa()));if(d.error){o.innerHTML=`<p class="hint">${d.error}</p>`;return}
+  o.innerHTML=`<p class="hint">Comparative sentences ("X is better than Y", "I prefer X over Y") are matched against the names of the crawled pages. ${d.total} comparisons found.</p><h4>Leaderboard (wins − losses)</h4>`+
+  tbl(['Page','Wins','Losses','Net'],d.leaderboard.map(r=>[esc(r.name),r.wins,r.losses,sc(r.net)]))+`<h4>Examples</h4>`+tbl(['Winner','Loser','On page','Sentence'],d.pairs.slice(0,12).map(p=>[esc(p.winner),esc(p.loser),esc(p.page),esc(p.sentence)]))}
+async function oSearch(o){o.innerHTML=`<div class="bar"><input type="search" id="oq" placeholder="What do people think about…  (e.g. battery, price, sound)"><div class="seg" id="opol"><button data-p="any" class="on">All</button><button data-p="positive">Positive</button><button data-p="negative">Negative</button></div></div><div id="osr"><p class="hint">Search retrieves opinion <i>sentences</i> and summarises how people feel about the topic.</p></div>`;
+  let pol='any';const run=async()=>{const q=$('#oq').value.trim();if(!q)return;const d=await J('/api/op/search?'+qs({...oa(),q,pol}));if(d.error){$('#osr').innerHTML=d.error;return}
+   const s=d.summary,p=s.positive||0,n=s.negative||0;
+   $('#osr').innerHTML=`<p class="hint">Top matches: <b class="pos">${p} positive</b> · <b class="neg">${n} negative</b>${p+n?` (${Math.round(p/(p+n)*100)}% positive)`:''}</p>`+d.results.map(r=>`<div class="card"><h3>${esc(r.title)}<span>${r.rating??''}★ · ${r.user??''} · ${sc(Math.round(r.score*100)/100)}</span></h3><div class="snip">${esc(r.text)}</div></div>`).join('')+(d.by_page.length?`<h4>Pages ranked by opinion on this topic</h4>`+tbl(['Page','Mean sentiment','Sentences'],d.by_page.slice(0,8).map(r=>[esc(r.title),sc(r.mean),r.n])):'')};
+  $('#oq').oninput=()=>{clearTimeout(timer);timer=setTimeout(run,250)};$$('#opol button').forEach(b=>b.onclick=()=>{$$('#opol button').forEach(x=>x.classList.remove('on'));b.classList.add('on');pol=b.dataset.p;run()})}
+async function oSpam(o){const [s,u]=await Promise.all([J('/api/op/spam?'+qs(oa())),J('/api/op/utility?'+qs(oa()))]);if(s.error){o.innerHTML=`<p class="hint">${s.error}</p>`;return}
+  const ev=s.evaluation;
+  o.innerHTML=`<h4>Opinion spam detection</h4><p class="hint">A review is flagged when it trips at least two signals: near-duplicate text, rating that contradicts the text, a reviewer who only gives 1 or 5 stars, or short hype text.</p>`+
+  stats([[s.total,'reviews'],[s.flagged,'flagged as spam'],[ev?ev.precision:'–','precision (demo site)'],[ev?ev.recall:'–','recall (demo site)']])+
+  tbl(['Page','User','★','Review','Signals'],s.reviews.filter(r=>r.flags.length).slice(0,14).map(r=>[esc(r.title),r.user,r.rating,esc(r.text),`<span class="${r.spam?'neg':''}">${esc(r.flags.join('; '))}</span>`]))+
+  `<p class="note">Precision/recall are measured against the spam that the demo site injected, so they only show that the detector works on this synthetic data.</p>`+
+  `<h4>Utility of reviews</h4><p class="hint">Predicted usefulness (0–100) from length, number of aspects covered, mix of subjective and factual sentences and presence of a comparison; spam is down-weighted. Spearman correlation with the helpful-votes on the pages: <b>${u.spearman??'–'}</b> (${u.n} reviews).</p>`+
+  `<div class="two"><div><b>Most useful</b>${tbl(['Score','Votes','Review'],u.top.map(r=>[r.utility,r.helpful,esc(r.text)]))}</div><div><b>Least useful</b>${tbl(['Score','Votes','Review'],u.bottom.map(r=>[r.utility,r.helpful,esc(r.text)]))}</div></div>`}
+async function oRec(o){let user='',method='social',clean=1;
+  const run=async()=>{const d=await J('/api/op/recommend?'+qs({...oa(),user,method,clean}));if(d.error){o.innerHTML=`<p class="hint">${d.error}</p>`;return}user=d.user;const e=d.evaluation;
+   o.innerHTML=`<p class="hint">Recommends pages (items) a reviewer has not rated yet from the ratings in the reviews. <b>Social</b> mode also trusts the reviewers that this user follows (read from the hub page).</p>
+   <div class="bar"><label class="hint">Reviewer <select id="ru">${d.users.map(u=>`<option ${u==user?'selected':''}>${u}</option>`).join('')}</select></label>
+   <div class="seg" id="rm">${['mean','ucf','social'].map(m=>`<button data-m="${m}" class="${m==method?'on':''}">${{mean:'Item average',ucf:'Similar users',social:'Similar + followed'}[m]}</button>`).join('')}</div>
+   <label class="hint"><input type="checkbox" id="rc" ${clean?'checked':''}> remove detected spam first</label></div>`+
+   stats([[e.users,'reviewers'],[e.items,'pages'],[e.ratings,'ratings'],[Math.round(e.sparsity*100)+'%','sparsity'],[e.rmse.mean,'RMSE item average'],[e.rmse.ucf,'RMSE similar users'],[e.rmse.social,'RMSE + social']])+
+   `<p class="note">RMSE comes from leave-one-out testing (hide a rating, predict it; lower is better). Challenges visible here: sparsity (most reviewer × page cells are empty), cold start (${e.cold_items} pages with fewer than 2 ratings) and spam (${d.spam_removed} spam ratings ${clean?'removed':'kept'}). Untick spam removal to see the error rise.</p>`+
+   `<h4>Recommended for ${esc(user)} <span class="hint">(rated ${d.rated} pages, follows ${esc(d.follows.join(', ')||'nobody')})</span></h4>`+
+   tbl(['Page','Predicted rating','Liked by someone they follow'],d.recommendations.map(r=>[esc(r.title),r.predicted,esc(r.followed_fans.join(', '))]));
+   $('#ru').onchange=e=>{user=e.target.value;run()};$$('#rm button').forEach(b=>b.onclick=()=>{method=b.dataset.m;run()});$('#rc').onchange=e=>{clean=e.target.checked?1:0;run()}};
+  await run()}
+loadSnaps();
+</script></body></html>
